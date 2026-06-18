@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarNana · 홈 칵테일 메뉴</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+  :root{
+    --bg:#15110C;
+    --bg-2:#1b1610;
+    --raised:#211b13;
+    --raised-2:#2a2218;
+    --line:#3a3024;
+    --brass:#c9a24b;
+    --brass-soft:#b0903f;
+    --cream:#ece2cd;
+    --muted:#a3957a;
+    --muted-2:#7c715b;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --kr:"Pretendard Variable",Pretendard,system-ui,sans-serif;
+    --display:"Fraunces",Georgia,serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:var(--kr);
+    color:var(--cream);
+    background:
+      radial-gradient(120% 80% at 80% -10%, rgba(201,162,75,.10), transparent 60%),
+      radial-gradient(90% 60% at 10% 110%, rgba(201,162,75,.05), transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:30px;
+  }
+  ::selection{background:var(--brass);color:#1a140c;}
+  a{color:inherit;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    backdrop-filter:blur(14px);
+    background:linear-gradient(to bottom, rgba(21,17,12,.92), rgba(21,17,12,.72));
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px;}
+  .mark{display:flex;align-items:baseline;gap:11px;}
+  .mark b{
+    font-family:var(--display);font-style:italic;font-weight:500;font-size:22px;letter-spacing:.01em;
+    color:var(--cream);
+  }
+  .mark span{font-size:12px;color:var(--muted);letter-spacing:.02em;font-weight:400;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 28px;position:relative;}
+  .hero .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.4em;color:var(--brass);
+    text-transform:uppercase;margin:0 0 20px;
+  }
+  .hero h1{
+    font-family:var(--display);font-weight:400;font-style:italic;
+    font-size:clamp(58px,13vw,150px);line-height:.9;letter-spacing:-.01em;
+    margin:0;color:var(--cream);
+  }
+  .hero h1 em{font-style:italic;color:var(--brass);}
+  .hero .lede{
+    max-width:520px;margin:26px 0 0;font-size:15.5px;color:var(--muted);font-weight:400;
+  }
+  .hero .lede b{color:var(--cream);font-weight:500;}
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky;top:62px;z-index:30;
+    background:linear-gradient(to bottom, rgba(21,17,12,.96), rgba(21,17,12,.82));
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    margin-top:22px;
+  }
+  .controls .wrap{padding-top:16px;padding-bottom:16px;}
+  .ctl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .ctl-row + .ctl-row{margin-top:12px;}
+  .ctl-label{
+    font-family:var(--mono);font-size:11px;letter-spacing:.22em;
+    color:var(--muted-2);text-transform:uppercase;flex:0 0 auto;width:88px;
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{
+    font-family:var(--kr);font-size:13px;font-weight:500;
+    color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;cursor:pointer;
+    transition:color .18s, border-color .18s, background .18s;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip:hover{color:var(--cream);border-color:var(--brass-soft);}
+  .chip[aria-pressed="true"]{
+    color:#1a140c;background:var(--brass);border-color:var(--brass);font-weight:600;
+  }
+  .chip .swatch{width:9px;height:9px;border-radius:50%;background:var(--c,#888);box-shadow:0 0 6px var(--c);}
+  .chip[aria-pressed="true"] .swatch{box-shadow:none;}
+  .reset{margin-left:auto;color:var(--muted-2);font-size:12px;background:none;border:none;cursor:pointer;font-family:var(--mono);letter-spacing:.04em;}
+  .reset:hover{color:var(--cream);}
+
+  /* mobile collapsible filter */
+  .filter-bar{display:none;align-items:center;justify-content:space-between;gap:12px;}
+  .filter-toggle{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--kr);font-size:13.5px;font-weight:500;color:var(--cream);
+    background:var(--raised);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;cursor:pointer;transition:border-color .18s,background .18s;
+  }
+  .filter-toggle:hover{border-color:var(--brass-soft);}
+  .filter-toggle.active{border-color:color-mix(in srgb,var(--brass) 55%,var(--line));}
+  .filter-toggle svg{width:15px;height:15px;stroke:var(--brass);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .filter-toggle .chev{transition:transform .22s var(--ease);}
+  .filter-toggle[aria-expanded="true"] .chev{transform:rotate(180deg);}
+  .fcount{
+    font-family:var(--mono);font-size:11px;min-width:17px;height:17px;line-height:17px;text-align:center;
+    color:#1a140c;background:var(--brass);border-radius:999px;padding:0 4px;
+  }
+
+  /* ---------- sections ---------- */
+  .menu{padding:46px 0 0;}
+  .section{margin-bottom:64px;scroll-margin-top:200px;}
+  .section.is-empty{display:none;}
+  .sec-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:26px;}
+  .sec-head h2{
+    font-family:var(--kr);font-weight:600;font-size:clamp(23px,3.6vw,32px);
+    margin:0;color:var(--cream);letter-spacing:-.01em;
+  }
+  .sec-head .en{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--brass);text-transform:uppercase;display:block;margin-bottom:5px;}
+  .sec-head .count{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin-bottom:6px;}
+  .sec-head::after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent);margin-bottom:9px;}
+
+  .grid{
+    display:grid;gap:18px;
+    grid-template-columns:repeat(3,1fr);
+    align-items:start;
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    position:relative;
+    background:linear-gradient(165deg,var(--raised),var(--bg-2));
+    border:1px solid var(--line);border-radius:18px;
+    padding:24px 22px 22px;overflow:hidden;
+    transition:border-color .25s, transform .25s var(--ease);
+  }
+  .card::before{
+    content:"";position:absolute;inset:-40% 30% auto -10%;height:200px;
+    background:radial-gradient(circle at 30% 0%, var(--liquid), transparent 68%);
+    opacity:.16;filter:blur(20px);pointer-events:none;
+    transition:opacity .3s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--liquid) 55%, var(--line));}
+  .card:hover::before{opacity:.32;}
+  .card.is-hidden{display:none;}
+
+  .card-top{display:flex;gap:16px;align-items:flex-start;position:relative;}
+  .glass-wrap{flex:0 0 64px;display:flex;justify-content:center;padding-top:2px;}
+  .glass{width:64px;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));}
+  .glass .foot,.glass .stem,.glass .bowl,.glass .rim{fill:none;stroke:var(--brass-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .glass .liquid{fill:var(--liquid);fill-opacity:.9;}
+  .glass .surface{fill:color-mix(in srgb,var(--liquid) 62%, #fff);}
+  .glass .shine{fill:rgba(255,255,255,.4);}
+
+  .titles{flex:1;min-width:0;padding-top:2px;}
+  .titles .kr{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:0;}
+  .titles .en{font-family:var(--display);font-style:italic;font-size:14px;color:var(--muted);margin:3px 0 0;font-weight:400;}
+
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 14px;}
+  .tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.03em;
+    color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .tag.abv{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 40%, var(--line));}
+  .strength-pips{display:inline-flex;gap:2px;}
+  .strength-pips i{width:4px;height:9px;border-radius:1px;background:var(--brass);display:block;opacity:.28;}
+  .strength-pips i.on{opacity:1;}
+
+  .note{font-size:13.5px;color:var(--muted);margin:0 0 16px;line-height:1.55;font-weight:400;}
+
+  .recipe{border-top:1px dashed var(--line);padding-top:13px;}
+  .recipe-label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--muted-2);text-transform:uppercase;margin:0 0 9px;}
+  .recipe ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;}
+  .recipe li{display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:baseline;}
+  .recipe li .ing{color:var(--cream);font-weight:400;}
+  .recipe li .amt{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+  .recipe li.opt .ing,.recipe li.opt .amt{color:var(--muted-2);font-style:italic;}
+
+  .empty-state{
+    text-align:center;padding:80px 20px;color:var(--muted-2);
+    font-size:15px;display:none;
+  }
+  .empty-state.show{display:block;}
+
+  footer{border-top:1px solid var(--line);margin-top:40px;}
+  footer .wrap{padding:30px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted-2);font-size:12px;font-family:var(--mono);letter-spacing:.04em;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr;}
+    .wrap{padding:0 18px;}
+    .ctl-label{width:100%;}
+    .hero{padding:52px 0 22px;}
+    .controls{top:62px;}
+    .controls .wrap{position:relative;padding-top:12px;padding-bottom:12px;}
+
+    .filter-bar{display:flex;}
+    .reset-desktop{display:none;}
+    .filter-bar .reset{margin-left:0;}
+
+    .filter-panel{
+      position:absolute;left:18px;right:18px;top:100%;z-index:35;
+      background:var(--bg-2);border:1px solid var(--line);
+      border-radius:0 0 16px 16px;border-top:none;
+      box-shadow:0 22px 44px rgba(0,0,0,.55);
+      padding:6px 16px 16px;margin-top:0;
+      max-height:64vh;overflow-y:auto;
+      opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;
+      transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s;
+    }
+    .filter-panel.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;}
+    .filter-panel .ctl-row{flex-direction:column;align-items:flex-start;gap:9px;}
+    .filter-panel .ctl-row:first-child{margin-top:10px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;}
+  }
+  :focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px;}
+
+  .reveal{opacity:0;transform:translateY(14px);}
+  .reveal.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease);}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="mark"><b>BarNana</b><span>홈 칵테일 바</span></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Cocktail Menu</p>
+    <h1>Bar<em>Nana</em></h1>
+    <p class="lede">현재 있는 술들로 만들 수 있는 칵테일들.</p>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="filter-bar">
+      <button class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.4" fill="var(--bg-2)"/><circle cx="15" cy="12" r="2.4" fill="var(--bg-2)"/><circle cx="8" cy="17" r="2.4" fill="var(--bg-2)"/></svg>
+        <span>필터</span>
+        <span class="fcount" id="fcount" hidden>0</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button class="reset" data-reset>전체 보기 ⟲</button>
+    </div>
+    <div class="filter-panel" id="filterPanel">
+      <div class="ctl-row">
+        <span class="ctl-label">Back Bar</span>
+        <div class="chips" id="baseChips"></div>
+      </div>
+      <div class="ctl-row">
+        <span class="ctl-label">Strength</span>
+        <div class="chips" id="strChips">
+          <button class="chip" data-str="light" aria-pressed="false">순하게</button>
+          <button class="chip" data-str="medium" aria-pressed="false">적당히</button>
+          <button class="chip" data-str="strong" aria-pressed="false">세게</button>
+        </div>
+        <button class="reset reset-desktop" data-reset>전체 보기 ⟲</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="menu">
+  <div class="wrap">
+    <div id="sections"></div>
+    <p class="empty-state" id="emptyState">조건에 맞는 잔이 없어요. 필터를 풀어보세요.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>BARNANA · HOME COCKTAIL MENU</span>
+    <span>14 SIGNATURES · 8 SPIRITS</span>
+  </div>
+</footer>
+
+<script>
+const SPIRITS = ["스카치 위스키","말차 리큐르","블루 큐라소","캄파리","말리부","바나나 리큐르","미도리","보드카"];
+const SPIRIT_COLOR = {
+  "스카치 위스키":"#c08a3e","말차 리큐르":"#8fb04a","블루 큐라소":"#1f8fd1",
+  "캄파리":"#cf2f3e","말리부":"#e8c98a","바나나 리큐르":"#d8b13a",
+  "미도리":"#7fbf2e","보드카":"#cfd6dc"
+};
+
+const CATS = [
+  {key:"vodka", kr:"보드카 베이스", en:"Vodka Base"},
+  {key:"malimid", kr:"말리부 & 미도리", en:"Malibu & Midori"},
+  {key:"matban", kr:"말차 & 바나나", en:"Matcha & Banana"},
+  {key:"campari", kr:"캄파리 베이스", en:"Campari Base"},
+  {key:"special", kr:"화려한 셰이킹", en:"Special Shaking"},
+];
+
+const C = [
+  {id:"blue-lagoon", cat:"vodka", kr:"블루 라군", en:"Blue Lagoon", liquid:"#19a6e6",
+   base:["보드카","블루 큐라소"], tech:"빌드", abv:"12–15%", str:"medium",
+   note:"푸른 바다를 연상시키는, 시원하고 청량한 한 잔.",
+   ing:[["보드카","45ml"],["블루 큐라소","15ml"],["레몬즙","15ml"],["사이다 · 탄산수","채우기"]]},
+  {id:"melon-ball", cat:"vodka", kr:"멜론 볼", en:"Melon Ball", liquid:"#b6c24a",
+   base:["보드카","미도리"], tech:"빌드", abv:"10–12%", str:"medium",
+   note:"미도리의 달콤한 멜론 향과 오렌지의 상큼함. 파티용으로 딱.",
+   ing:[["보드카","30ml"],["미도리","30ml"],["오렌지 주스","가득"]]},
+  {id:"kamikaze", cat:"vodka", kr:"카미카제 (블루)", en:"Kamikaze · Blue", liquid:"#1466c8",
+   base:["보드카","블루 큐라소"], tech:"셰이킹", abv:"15–18%", str:"strong",
+   note:"화려한 푸른빛에 상큼하고 날카로운 맛. 도수 센 편이니 천천히.",
+   ing:[["보드카","30ml"],["블루 큐라소","30ml"],["라임즙","30ml"]]},
+
+  {id:"midori-sour", cat:"malimid", kr:"미도리 사워", en:"Midori Sour", liquid:"#7fbf2e",
+   base:["미도리"], tech:"셰이킹", abv:"5–8%", str:"light",
+   note:"가장 사랑받는 상큼달콤 멜론 맛. 부담 없이 즐기기 좋아요.",
+   ing:[["미도리","45ml"],["레몬즙","30ml"],["사이다 · 탄산수","채우기"],["설탕 시럽","15ml",true]]},
+  {id:"malibu-surf", cat:"malimid", kr:"말리부 서프", en:"Malibu Surf", liquid:"#e8a24c",
+   base:["말리부"], tech:"빌드", abv:"6–8%", str:"light",
+   note:"진한 코코넛과 과일 풍미. 섞기만 하면 끝나는 초간단 트로피컬.",
+   ing:[["말리부","45ml"],["오렌지 · 파인애플 주스","채우기"]]},
+  {id:"blue-hawaiian", cat:"malimid", kr:"블루 하와이안", en:"Blue Hawaiian Style", liquid:"#15b8a6",
+   base:["말리부","블루 큐라소"], tech:"셰이킹", abv:"8–10%", str:"light",
+   note:"말리부로 코코넛 향을 극대화한 에메랄드빛 한 잔.",
+   ing:[["말리부","30ml"],["블루 큐라소","15ml"],["파인애플 주스","60ml"],["레몬즙","10ml"]]},
+
+  {id:"matcha-milk", cat:"matban", kr:"말차 밀크", en:"Matcha Milk", liquid:"#a7c66b",
+   base:["말차 리큐르"], tech:"빌드", abv:"5–7%", str:"light",
+   note:"부드럽고 달달한 성인용 말차 라떼. 식후 디저트로 좋아요.",
+   ing:[["말차 리큐르","45ml"],["우유","채우기"]]},
+  {id:"banana-scotch", cat:"matban", kr:"바나나 스카치 하이볼", en:"Banana Scotch Highball", liquid:"#c68a2e",
+   base:["스카치 위스키","바나나 리큐르"], tech:"빌드", abv:"10–12%", str:"medium",
+   note:"위스키의 스모키함과 바나나의 묵직한 단맛이 의외로 잘 맞아요.",
+   ing:[["스카치 위스키","30ml"],["바나나 리큐르","15ml"],["탄산수 · 진저에일","채우기"]]},
+
+  {id:"garibaldi", cat:"campari", kr:"가리발디", en:"Garibaldi", liquid:"#e8581f",
+   base:["캄파리"], tech:"빌드 · 스터", abv:"8–10%", str:"light",
+   note:"캄파리의 쌉싸름함과 오렌지의 단맛이 딱 떨어지는 클래식 식전주.",
+   ing:[["캄파리","45ml"],["오렌지 주스","채우기"]]},
+  {id:"campari-soda", cat:"campari", kr:"캄파리 소다", en:"Campari Soda", liquid:"#d02437",
+   base:["캄파리"], tech:"빌드", abv:"8–10%", str:"light",
+   note:"단맛을 빼고 극도로 깔끔하고 드라이하게. 어른의 맛.",
+   ing:[["캄파리","45ml"],["탄산수","채우기"],["레몬즙","약간"]]},
+
+  {id:"smoky-banana-bird", cat:"special", kr:"스모키 바나나 버드", en:"Smoky Banana Bird", liquid:"#d97a2b",
+   base:["스카치 위스키","캄파리","바나나 리큐르"], tech:"하드 셰이킹", abv:"13–15%", str:"strong",
+   note:"파인애플의 풍성한 거품과 짙은 노을빛, 복합적인 맛이 매력.",
+   ing:[["스카치 위스키","30ml"],["캄파리","15ml"],["바나나 리큐르","15ml"],["파인애플 주스","45ml"],["라임 · 레몬즙","15ml"]]},
+  {id:"illusion", cat:"special", kr:"일루전", en:"Illusion", liquid:"#1fd1b2",
+   base:["미도리","보드카","블루 큐라소"], tech:"셰이킹", abv:"10–12%", str:"medium",
+   note:"신비로운 형광빛 청록색이 돋보이는 화려한 트로피컬.",
+   ing:[["미도리","30ml"],["보드카","15ml"],["블루 큐라소","1바스푼 (5ml)"],["파인애플 주스","45ml"],["레몬즙","15ml"]]},
+  {id:"coconut-matcha", cat:"special", kr:"코코넛 말차 셰이커라토", en:"Coconut Matcha Shakerato", liquid:"#bbd79a",
+   base:["말차 리큐르","말리부"], tech:"하드 셰이킹", abv:"8–10%", str:"light",
+   note:"크리미한 거품과 파스텔 연두색. 프라푸치노 같은 비주얼.",
+   ing:[["말차 리큐르","30ml"],["말리부","15ml"],["우유","45–60ml"],["보드카","15ml",true]]},
+  {id:"ruby-blood-sour", cat:"special", kr:"루비 블러드 사워", en:"Ruby Blood Sour", liquid:"#c42342",
+   base:["보드카","캄파리"], tech:"셰이킹", abv:"12–14%", str:"medium",
+   note:"쨍하고 선명한 루비색. 상큼하고 쌉싸름한 사워 스타일.",
+   ing:[["보드카","30ml"],["캄파리","15ml"],["오렌지 주스","30ml"],["레몬즙","15ml"],["설탕 시럽","10ml"]]},
+];
+
+const STR_PIPS = {light:1, medium:2, strong:3};
+
+function glassSVG(){
+  return `<svg class="glass" viewBox="0 0 100 124" aria-hidden="true">
+    <ellipse class="foot" cx="50" cy="117" rx="17" ry="3.5"/>
+    <line class="stem" x1="50" y1="115" x2="50" y2="76" stroke="var(--brass-soft)" stroke-width="2"/>
+    <path class="liquid" d="M22.5,44 C24.5,63 38,73.5 50,73.5 C62,73.5 75.5,63 77.5,44 Z"/>
+    <ellipse class="surface" cx="50" cy="44" rx="27.5" ry="5"/>
+    <path class="bowl" d="M20,42 C22,63 38,76 50,76 C62,76 78,63 80,42"/>
+    <ellipse class="rim" cx="50" cy="42" rx="30" ry="6.5"/>
+    <ellipse class="shine" cx="40" cy="42" rx="5.5" ry="1.8"/>
+  </svg>`;
+}
+
+const sectionsEl = document.getElementById("sections");
+CATS.forEach(cat=>{
+  const items = C.filter(c=>c.cat===cat.key);
+  const sec = document.createElement("section");
+  sec.className="section";
+  sec.dataset.cat=cat.key;
+  sec.innerHTML = `
+    <div class="sec-head">
+      <div>
+        <span class="en">${cat.en}</span>
+        <h2>${cat.kr}</h2>
+      </div>
+      <span class="count">${items.length}잔</span>
+    </div>
+    <div class="grid">${items.map(cardHTML).join("")}</div>`;
+  sectionsEl.appendChild(sec);
+});
+
+function cardHTML(c){
+  const pips = `<span class="strength-pips">${[1,2,3].map(n=>`<i class="${n<=STR_PIPS[c.str]?'on':''}"></i>`).join("")}</span>`;
+  const ing = c.ing.map(([n,a,opt])=>`<li class="${opt?'opt':''}"><span class="ing">${n}${opt?' (선택)':''}</span><span class="amt">${a}</span></li>`).join("");
+  return `<article class="card reveal" data-id="${c.id}" data-str="${c.str}" data-base="${c.base.join('|')}" style="--liquid:${c.liquid}">
+    <div class="card-top">
+      <div class="glass-wrap">${glassSVG()}</div>
+      <div class="titles">
+        <p class="kr">${c.kr}</p>
+        <p class="en">${c.en}</p>
+      </div>
+    </div>
+    <div class="tags">
+      <span class="tag abv">${c.abv} ${pips}</span>
+      <span class="tag">${c.tech}</span>
+    </div>
+    <p class="note">${c.note}</p>
+    <div class="recipe">
+      <p class="recipe-label">Recipe</p>
+      <ul>${ing}</ul>
+    </div>
+  </article>`;
+}
+
+const baseChipsEl = document.getElementById("baseChips");
+SPIRITS.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="chip";b.dataset.base=s;b.setAttribute("aria-pressed","false");
+  b.innerHTML=`<span class="swatch" style="--c:${SPIRIT_COLOR[s]}"></span>${s}`;
+  baseChipsEl.appendChild(b);
+});
+
+let fBase=null, fStr=null;
+function applyFilters(){
+  let visible=0;
+  document.querySelectorAll(".card").forEach(card=>{
+    const okBase = !fBase || card.dataset.base.split("|").includes(fBase);
+    const okStr  = !fStr  || card.dataset.str===fStr;
+    const show = okBase && okStr;
+    card.classList.toggle("is-hidden", !show);
+    if(show) visible++;
+  });
+  document.querySelectorAll(".section").forEach(sec=>{
+    const any=[...sec.querySelectorAll(".card")].some(c=>!c.classList.contains("is-hidden"));
+    sec.classList.toggle("is-empty", !any);
+  });
+  document.getElementById("emptyState").classList.toggle("show", visible===0);
+  const n=(fBase?1:0)+(fStr?1:0);
+  const fc=document.getElementById("fcount");
+  if(fc){fc.textContent=String(n);fc.hidden=(n===0);}
+  const ft=document.getElementById("filterToggle");
+  if(ft) ft.classList.toggle("active", n>0);
+}
+baseChipsEl.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b)return;
+  const v=b.dataset.base;
+  fBase = (fBase===v)?null:v;
+  document.querySelectorAll("#baseChips .chip").forEach(c=>c.setAttribute("aria-pressed", c.dataset.base===fBase));
+  applyFilters();
+});
+document.getElementById("strChips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b)return;
+  const v=b.dataset.str;
+  fStr = (fStr===v)?null:v;
+  document.querySelectorAll("#strChips .chip").forEach(c=>c.setAttribute("aria-pressed", c.dataset.str===fStr));
+  applyFilters();
+});
+document.querySelectorAll("[data-reset]").forEach(btn=>btn.addEventListener("click",()=>{
+  fBase=null;fStr=null;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  applyFilters();
+}));
+
+/* mobile: collapsible filter dropdown */
+const fToggle=document.getElementById("filterToggle");
+const fPanel=document.getElementById("filterPanel");
+function setPanel(open){
+  fPanel.classList.toggle("open",open);
+  fToggle.setAttribute("aria-expanded",open?"true":"false");
+}
+fToggle.addEventListener("click",()=>setPanel(!fPanel.classList.contains("open")));
+document.addEventListener("click",e=>{
+  if(!fPanel.classList.contains("open"))return;
+  if(e.target.closest(".controls"))return;
+  setPanel(false);
+});
+
+const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cards=[...document.querySelectorAll(".reveal")];
+if(reduce){cards.forEach(c=>c.classList.add("in"));}
+else{
+  const io=new IntersectionObserver((ents)=>{
+    ents.forEach((en)=>{if(en.isIntersecting){
+      const idx=cards.indexOf(en.target);
+      setTimeout(()=>en.target.classList.add("in"), (idx%3)*70);
+      io.unobserve(en.target);
+    }});
+  },{rootMargin:"0px 0px -8% 0px"});
+  cards.forEach(c=>io.observe(c));
+}
+</script>
+</body>
+</html>
